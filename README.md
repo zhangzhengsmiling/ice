@@ -3,7 +3,7 @@
 <a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="npm" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
 <img alt="CI" src="https://github.com/zhangzhengsmiling/ice/actions/workflows/ci.yml/badge.svg">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg">
-<img alt="node" src="https://img.shields.io/badge/node-%3E%3D18.18-brightgreen.svg">
+<img alt="node" src="https://img.shields.io/badge/node-%3E%3D20.19-brightgreen.svg">
 
 ENGLISH | [简体中文](./README-zhCN.md)
 
@@ -29,7 +29,7 @@ The goal is simple: create a demo or small project without copying
 - **Optional `ice.config.js`** (object or function) merged into the default config.
   `webpack-merge` is available for convenient merging.
 - **CLI toolkits** for lint, project bootstrap (`init`) and engineering setup (`ci`).
-- Requires **Node.js >= 18.18**.
+- Requires **Node.js >= 20.19**.
 
 > Note: TypeScript type checking is not performed during bundling (esbuild strips
 > types). Run `tsc --noEmit` (or `tsc --watch`) in your project for type checking.
@@ -130,7 +130,7 @@ Run `ice --help` or `ice <command> --help` for details.
 
 ## Upgrade notes (v2.0.0)
 
-- **Node.js >= 18.18** is required.
+- **Node.js >= 20.19** is required.
 - Compilation switched from `babel-loader` (+ `cache-loader`) to `esbuild-loader`.
   Babel-related dependencies were removed; `jsx: automatic` is enabled.
 - Replaced `file-loader` / `url-loader` / `img-loader` with webpack 5 asset modules.

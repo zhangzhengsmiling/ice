@@ -3,7 +3,7 @@
 <a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="npm" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
 <img alt="CI" src="https://github.com/zhangzhengsmiling/ice/actions/workflows/ci.yml/badge.svg">
 <img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg">
-<img alt="node" src="https://img.shields.io/badge/node-%3E%3D18.18-brightgreen.svg">
+<img alt="node" src="https://img.shields.io/badge/node-%3E%3D20.19-brightgreen.svg">
 
 [ENGLISH](./README.md) | 简体中文
 
@@ -24,7 +24,7 @@
 - **Webpack Dev Server 5**：支持 HMR、错误 overlay。
 - **可选的 `ice.config.js`**（对象或函数），会与默认配置合并；可直接使用 `webpack-merge`。
 - **CLI 工具集**：lint、初始化项目 `init`、工程化配置 `ci`。
-- 要求 **Node.js >= 18.18**。
+- 要求 **Node.js >= 20.19**。
 
 > 注意：打包过程不做 TS 类型检查（esbuild 只去除类型）。请在项目中运行 `tsc --noEmit`
 > 或 `tsc --watch` 做类型校验。
@@ -125,7 +125,7 @@ ice ci [options]        工程化配置：--husky --commitlint --commitizen --st
 
 ## 升级说明（v2.0.0）
 
-- 要求 **Node.js >= 18.18**。
+- 要求 **Node.js >= 20.19**。
 - 编译从 `babel-loader`（+ `cache-loader`）切换为 `esbuild-loader`，移除 Babel 相关依赖，
   并开启 `jsx: automatic`。
 - 用 webpack 5 asset modules 替换 `file-loader` / `url-loader` / `img-loader`。

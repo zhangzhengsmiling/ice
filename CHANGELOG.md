@@ -24,7 +24,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### BREAKING CHANGES
 
-* requires Node.js >= 18.18
+* requires Node.js >= 20.19
 * removed babel-loader, cache-loader, file-loader, url-loader, img-loader, clean-webpack-plugin, friendly-errors-webpack-plugin and terser-webpack-plugin
 
 
