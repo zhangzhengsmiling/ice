@@ -1,151 +1,153 @@
-# ICE
+# ice
 
-<a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="NPM Status" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
+<a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="npm" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
+<img alt="CI" src="https://github.com/zhangzhengsmiling/ice/actions/workflows/ci.yml/badge.svg">
+<img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg">
+<img alt="node" src="https://img.shields.io/badge/node-%3E%3D18.18-brightgreen.svg">
 
 [ENGLISH](./README.md) | 简体中文
 
 ## 简介
 
-### 基本介绍
+`ice` 是一个基于 webpack 的 React 项目开发工具集。它内置了一套开箱即用的 webpack 配置
+（TS/JS 编译、CSS / Less / Sass、CSS Modules、图片与字体、dev server、lint），并暴露可选的
+`ice.config.js`，让你可以像写普通 webpack 配置一样扩展或覆盖它。
 
-`ice`是对于webpack进行的一个二次封装，用于帮助开发者快速运行react项目。ice会暴露出`ice.config.js`文件，在里面可以暴露一个函数或者对象，对于预设的webpack配置进行覆盖。
+目标很简单：写 demo 或小项目时，不用再一遍遍复制 `webpack.config.js`。
 
-`注意点`: 这个库很多地方都并不是特别完善，所以千万不要用于生产环境或者实际项目中。当然，如果您在使用的过程中存在一些BUG，也欢迎给我提issue或者建议，帮助我一点一点完善。
+## 特性
 
-### 为什么我要写这个？
+- **更快的编译**：TS/TSX/JSX 使用 [`esbuild-loader`](https://github.com/privatenumber/esbuild-loader)，
+  不再依赖 `babel-loader`。
+- **Webpack 5 Asset Modules** 处理图片和字体（移除 `file-loader` / `url-loader` / `img-loader`）。
+- **样式开箱即用**：CSS、CSS Modules、Less、Sass，生产环境自动抽取并压缩 CSS。
+- **Webpack Dev Server 5**：支持 HMR、错误 overlay。
+- **可选的 `ice.config.js`**（对象或函数），会与默认配置合并；可直接使用 `webpack-merge`。
+- **CLI 工具集**：lint、初始化项目 `init`、工程化配置 `ci`。
+- 要求 **Node.js >= 18.18**。
 
-我在平常写demo的时候可能用不到create-react-app中的很多功能，所以需要配置自己的项目。很多时候就需要从创建`webpack.config.js`开始，这是一个不断重复的过程。所以，对于我来说，就想把webpack的一些配置封装起来，用于构建项目。另一方面就是加强自己对于webpack配置的一个理解吧。
+> 注意：打包过程不做 TS 类型检查（esbuild 只去除类型）。请在项目中运行 `tsc --noEmit`
+> 或 `tsc --watch` 做类型校验。
 
-## 如何启动项目
+## 快速开始
 
-1. 你可以在全局或者项目目录中安装`ice`
+```bash
+yarn add @ice-age/ice -D
+# 或 npm i -D @ice-age/ice
+```
 
-   ```shell
-   yarn global add @ice-age/ice
-   or
-   yarn add @ice-age/ice -D
-   ```
+最小项目结构：
 
-2. 确保你的项目结构与下面目录结构一致
+```text
+.
+├── public
+│   ├── index.html
+│   └── config
+│       ├── config.dev.js      # 可选
+│       └── config.prod.js     # 可选
+├── src
+│   └── index.tsx
+├── package.json
+└── ice.config.js              # 可选，见下方
+```
 
-   ```shell
-   $ tree .
-   .
-   ├── ice.config.js
-   ├── package.json
-   ├── public
-   │   └── index.html
-   ├── src
-   │   └── index.tsx
-   └── yarn.lock
-   ```
+`public/index.html`：
 
-   ，当然不一致的话，也可以重写`ice.config.js`文件去适配项目。(在当前版本下`ice.config.js`是必须的，不然会报错，这个BUG后面再做优化)。
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= htmlWebpackPlugin.options.title %></title>
+    <script src="<%= htmlWebpackPlugin.options.configPath %>"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+```
 
-3. 当你的目录结构ok以后，就可以尝试运行`yarn ice dev`或者`ice dev`，来启动项目。
+`ice.config.js`（可选，支持对象或函数）：
 
-4. 下面是一些文件示例：
+```js
+const path = require('path');
+const { merge } = require('webpack-merge');
 
-   ```html
-   <!-- publis/index.html -->
-   <!DOCTYPE html>
-   <html lang="en">
-     <head>
-       <meta charset="UTF-8" />
-       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-       <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-       <title><%= htmlWebpackPlugin.options.title %></title>
-       <script src="<%= htmlWebpackPlugin.options.configPath %>"></script>
-     </head>
-     <body>
-       <div id="root"></div>
-     </body>
-   </html>
-   ```
+module.exports = (config) => {
+  return merge(config, {
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
+      },
+    },
+  });
+};
+```
 
-   ```javascript
-   // ice.config.js
-   /* eslint-disable @typescript-eslint/no-var-requires */
-   /*eslint-env node*/
-   const path = require('path')
-   const { merge } = require('webpack-merge')
-   
-   module.exports = (config) => {
-     console.log(config)
-     const _config = {
-       entry: path.resolve(__dirname, './src/app.tsx'),
-       output: {
-         path: path.resolve(__dirname, 'dist'),
-         filename: 'bundle.[chunkhash:8].js',
-       },
-     }
-   
-     return merge(config, _config)
-   }
-   ```
+运行：
 
-## SCRIPTS
+```bash
+npx ice dev     # http://127.0.0.1:8000
+npx ice build   # 产物输出到 ./build
+```
 
-下面是一些可运行的脚本
+完整示例见 [`examples/basic`](./examples/basic)，覆盖了 TSX、CSS Modules、Less、Sass、SVG 与自定义配置。
 
-### ice init
+## 默认配置
 
-初始化项目，下载模板工程，模板工程已经集成ice。详细可查看模板库：[https://github.com/zhangzhengsmiling/react-template](https://github.com/zhangzhengsmiling/react-template)
+| 项目 | 默认值 |
+| --- | --- |
+| 入口 | `src/index.tsx` |
+| 输出 | `build/`，开发环境 `[name].bundle.js` / 生产环境 `[name].bundle.[chunkhash:8].js`，构建前自动清理 |
+| resolve alias | `@` → `src` |
+| resolve extensions | `.ts`、`.tsx`、`.js`、`.jsx`、`.json` |
+| js / jsx | `esbuild-loader`（`jsx: automatic`，target `es2015`） |
+| ts / tsx | `esbuild-loader`（target `es2015`） |
+| css / less / sass | `css-loader` / `less-loader` / `sass-loader` + `mini-css-extract-plugin` |
+| `*.module.css / less / scss / sass` | CSS Modules |
+| 图片 `png jpg jpeg gif webp` | webpack asset module，8KB 以下内联，产物在 `assets/` |
+| 字体与 svg | webpack `asset/resource`，产物在 `assets/` |
+| dev server | `127.0.0.1:8000` |
+| 静态拷贝 | `public/imgs` → `build/imgs`，`public/config` → `build/config` |
 
-### ice dev
+## CLI
 
-启动webpack dev server。类似于`webpack serve`, 内部用的是babel-loader编译ts代码，因此可能不会进行类型检查报错，你可以尝试通过`tsc --watch`进行类型检查。
+```text
+ice dev                 启动开发服务器
+ice build               生产构建
+ice lint [files...]     eslint 封装，例如 ice lint src --ext .ts
+ice init <name>         基于 react-template 初始化项目
+ice ci [options]        工程化配置：--husky --commitlint --commitizen --standard-version --test
+```
 
-### ice build
+执行 `ice --help` 或 `ice <command> --help` 查看详情。
 
-项目构建脚本
+## 升级说明（v2.0.0）
 
-### ice lint <directory> [options]
+- 要求 **Node.js >= 18.18**。
+- 编译从 `babel-loader`（+ `cache-loader`）切换为 `esbuild-loader`，移除 Babel 相关依赖，
+  并开启 `jsx: automatic`。
+- 用 webpack 5 asset modules 替换 `file-loader` / `url-loader` / `img-loader`。
+- 移除 `clean-webpack-plugin`（改用 `output.clean`）、`friendly-errors-webpack-plugin`，
+  以及显式的 `terser-webpack-plugin`（保留 webpack 默认压缩器）。
+- 修复 `resolve.extensions`（`jsx` 缺少点号）、Sass 规则 `include`、CSS Modules 的 `modules`
+  配置、`ice.config.js` 动态加载、`commander` 版本参数冲突、`curry` 实现；`ice init` 改为使用
+  HTTPS 克隆（不再依赖 SSH）。
+- `ice.config.js` 变为可选，缺失时不再报错。
+- 新增 Jest 单元测试、GitHub Actions CI、LICENSE 与 `examples/basic`。
 
-与eslint类似，对于一些eslint的配置进行封装
-你可以尝试运行`ice lint src --ext .tsx,.ts`进行lint校验
+## 本地开发
 
-### ice ci [options]
+```bash
+yarn install
+yarn build          # 编译到 es/
+yarn typecheck      # tsc --noEmit
+yarn lint           # 使用 ice lint 检查 src
+yarn test           # jest (ts-jest)
+yarn build:example  # 端到端构建 examples/basic
+```
 
-`ci`命令可以帮助我们快速构建工程化项目，husky，commitizen等工程化环境可以通过脚本快速构建，一键安装依赖，并配置相关文件
+## License
 
-#### 目前支持的工程化配置如下：
-
-- --husky
-- --commitizen
-- --commitlint
-- --standard-version
-- --test
-
-#### 1. ice ci --husky
-
-- 判断package.json中的dependencies和devDependencies中是否已有husky，如果有，跳过后续流程并给出tips提示
-- 如果没有安装过，则会去安装`husky@4.3.6`,然后在package.json中配置husky hook。请确保package.json中没有husky字段，不然一样会跳过写入hook的流程（这块暂时还没有做优化）
-
-*注意*：为什么安装husky的版本是4.3.6的，因为husky版本5.0以上好像hooks配置是在.husky文件夹中配置的，导致在package.json中配置的hook无效，暂时脚本还没有升级支持5.0以上。如果要用5.0以上的husky版本，具体配置方式可以去官方文档找下。
-
-#### 2. ice ci --commizien
-
-- 首先会去pacakge.json查找config字段，如果存在，会认为已经配置了commitizen，就会跳过后面的流程
-- 如果没有，就会开始安装`commitizen`、`cz-conventional-changelog`依赖，并在package.json中写入config字段
-
-#### 3. ice ci --commitlint
-
-- 安装`@commitlint/config-conventional`、`@commitlint/cli`
-- 在工作目录中创建.commitlintrc.js文件
-
-#### 4. ice ci --standard-version
-
-- 安装`standard-version`依赖
-- 在package.json的scripts字段里加入release脚本，如果release脚本占用了，可以手动添加脚本
-
-#### 5. ice ci --test
-
-- 安装依赖，`@babel/core`, `@babel/preset-env`, `@babel/preset-typescript`, `babel-jest`, `jest-environment-jsdom`, `jest`
-- 创建jest配置文件，`jest.config.js`
-- 创建babel配置文件，`.babelrc.js`
-- 在package.json中添加test脚本
-
-#### 注意：
-
-以上涉及修改package.json的脚本（commizen/husky/standard-version）,设计到json序列化成对象，可能会导致packages.json里面字段排序按照字典序重排。
+[MIT](./LICENSE)

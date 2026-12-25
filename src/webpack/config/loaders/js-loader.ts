@@ -6,9 +6,10 @@ export const LOADER_JS = Rule.of()
   .test(/\.(js|jsx)$/)
   .include(path.resolve(cwd, 'src'))
   .use({
-    loader: 'babel-loader',
+    loader: 'esbuild-loader',
     options: {
-      presets: ['@babel/preset-env', '@babel/preset-react'],
-    }
+      loader: 'jsx',
+      jsx: 'automatic',
+      target: 'es2015',
+    },
   });
-  

@@ -4,7 +4,8 @@ import Rule from './Rule';
 const cwd = process.cwd();
 
 export const LOADER_LESS = Rule.of()
-  .test(/(?<!\.module)\.less/)
+  .test(/\.less$/)
+  .exclude(/\.module\.less$/)
   .include(path.resolve(cwd, 'src'))
   .use({ loader: 'less-loader' })
   .use({ loader: 'css-loader' })
@@ -17,7 +18,7 @@ export const LOADER_LESS_MODULE = Rule.of()
   .use({
     loader: 'css-loader',
     options: {
-      modules: true,
+      modules: { namedExport: false },
     },
   })
   .use({ loader });

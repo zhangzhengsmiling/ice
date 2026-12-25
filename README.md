@@ -1,161 +1,158 @@
-# ICE
+# ice
 
-<a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="NPM Status" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
+<a href="https://www.npmjs.com/package/@ice-age/ice"><img alt="npm" src="https://img.shields.io/npm/v/@ice-age/ice.svg?style=flat"></a>
+<img alt="CI" src="https://github.com/zhangzhengsmiling/ice/actions/workflows/ci.yml/badge.svg">
+<img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg">
+<img alt="node" src="https://img.shields.io/badge/node-%3E%3D18.18-brightgreen.svg">
 
 ENGLISH | [简体中文](./README-zhCN.md)
 
-## INTRODUCTION
+## Introduction
 
-### BASE
+`ice` is a webpack-based dev toolkit for React projects. It bundles a sensible
+default webpack configuration (TS/JS compilation, CSS / Less / Sass, CSS Modules,
+images and fonts, dev server, lint) and exposes an optional `ice.config.js` so
+you can extend or override anything webpack can do.
 
-This is a package to help developers to run a react project.It is an encapsulation of webpack, so you can do anything that webpack can do by rewriting `ice.config.js`
+The goal is simple: create a demo or small project without copying
+`webpack.config.js` around again and again.
 
-`ATTENTION`: However, there are lots of things to be improved, so you'd better not to apply this package to production. You can use this package just for fun. Of course, welcome to try this package, and give some tips to me for improving!
+## Features
 
-### WHY DO I WRITE THIS PACKAGE?
+- **Fast compilation** with [`esbuild-loader`](https://github.com/privatenumber/esbuild-loader)
+  (TypeScript / TSX / JSX) instead of `babel-loader`.
+- **Webpack 5 asset modules** for images and fonts (no more `file-loader` /
+  `url-loader` / `img-loader`).
+- **Styles ready to go**: CSS, CSS Modules, Less, Sass, with `mini-css-extract-plugin`
+  in production and CSS minification enabled.
+- **Webpack dev server** with overlay and HMR (`webpack-dev-server` 5).
+- **Optional `ice.config.js`** (object or function) merged into the default config.
+  `webpack-merge` is available for convenient merging.
+- **CLI toolkits** for lint, project bootstrap (`init`) and engineering setup (`ci`).
+- Requires **Node.js >= 18.18**.
 
-It is useful when you are going to create a demo project.I do not want to create `webpack.config.js` and install dependencies again and again. So, I just write this package to encapsulate some base packages to `ice`, just used for building project.
+> Note: TypeScript type checking is not performed during bundling (esbuild strips
+> types). Run `tsc --noEmit` (or `tsc --watch`) in your project for type checking.
 
-## HOW TO START
+## Quick Start
 
-1. You can install `ice` globally or locally
+```bash
+yarn add @ice-age/ice -D
+# or: npm i -D @ice-age/ice
+```
 
-   Maybe there are some problems in global installing, you could try install locally
+Minimal project structure:
 
-   ```shell
-   yarn global add @ice-age/ice or yarn add @ice-age/ice -D
-   ```
+```text
+.
+├── public
+│   ├── index.html
+│   └── config
+│       ├── config.dev.js      # optional
+│       └── config.prod.js     # optional
+├── src
+│   └── index.tsx
+├── package.json
+└── ice.config.js              # optional, see below
+```
 
-2. ensure your directory structure, here is a base structure to make sure you can run by `ice`.
+`public/index.html`:
 
-   ```shell
-   $ tree .
-   .
-   ├── ice.config.js
-   ├── package.json
-   ├── public
-   │   └── index.html
-   ├── src
-   │   └── index.tsx
-   └── yarn.lock
-   ```
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= htmlWebpackPlugin.options.title %></title>
+    <script src="<%= htmlWebpackPlugin.options.configPath %>"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+```
 
-   Of Course, you can rewrite `ice.config.js` to customize to fit your project.(You may receive a mistake if you forget `ice.config.js` in current version)
+`ice.config.js` (optional, object or function):
 
-3. Now you can run with `ice dev` or `yarn ice dev` to run your application
+```js
+const path = require('path');
+const { merge } = require('webpack-merge');
 
-4. Here are some files for example:
+module.exports = (config) => {
+  return merge(config, {
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
+      },
+    },
+  });
+};
+```
 
-   ```html
-   <!-- publis/index.html -->
-   <!DOCTYPE html>
-   <html lang="en">
-     <head>
-       <meta charset="UTF-8" />
-       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-       <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-       <title><%= htmlWebpackPlugin.options.title %></title>
-       <script src="<%= htmlWebpackPlugin.options.configPath %>"></script>
-     </head>
-     <body>
-       <div id="root"></div>
-     </body>
-   </html>
-   ```
+Run:
 
-   ```javascript
-   // ice.config.js
-   /* eslint-disable @typescript-eslint/no-var-requires */
-   /*eslint-env node*/
-   const path = require('path')
-   const { merge } = require('webpack-merge')
-   
-   module.exports = (config) => {
-     console.log(config)
-     const _config = {
-       entry: path.resolve(__dirname, './src/app.tsx'),
-       output: {
-         path: path.resolve(__dirname, 'dist'),
-         filename: 'bundle.[chunkhash:8].js',
-       },
-     }
-   
-     return merge(config, _config)
-   }
-   ```
+```bash
+npx ice dev     # http://127.0.0.1:8000
+npx ice build   # output to ./build
+```
 
-## SCRIPTS
+A complete example lives in [`examples/basic`](./examples/basic).
 
-Here are some scripts that has been integrated to `ice`. You can use the following scripts when you have installed `ice`. Here are some scripts listed briefly(Of course, you can run script `ice --help` to get detailed information.):
+## Default configuration
 
-### ice init
+| Item | Default |
+| --- | --- |
+| entry | `src/index.tsx` |
+| output | `build/`, `[name].bundle.js` (dev) / `[name].bundle.[chunkhash:8].js` (prod), cleaned before build |
+| resolve alias | `@` → `src` |
+| resolve extensions | `.ts`, `.tsx`, `.js`, `.jsx`, `.json` |
+| js / jsx | `esbuild-loader` (`jsx: automatic`, target `es2015`) |
+| ts / tsx | `esbuild-loader` (target `es2015`) |
+| css / less / sass | `css-loader` / `less-loader` / `sass-loader` + `mini-css-extract-plugin` |
+| `*.module.css / less / scss / sass` | CSS Modules |
+| images `png jpg jpeg gif webp` | webpack asset module, inline under 8KB, emitted to `assets/` |
+| fonts & svg | webpack `asset/resource`, emitted to `assets/` |
+| dev server | `127.0.0.1:8000` |
+| build output | `public/imgs` → `build/imgs`, `public/config` → `build/config` |
 
-You can download template project by running this script which is integrated with ice tools. More reference: [https://github.com/zhangzhengsmiling/react-template](https://github.com/zhangzhengsmiling/react-template)
+## CLI
 
-### ice dev
+```text
+ice dev                 start dev server
+ice build               production build
+ice lint [files...]     eslint wrapper, e.g. ice lint src --ext .ts
+ice init <name>         bootstrap a project from the react-template
+ice ci [options]        engineering toolkit: --husky --commitlint --commitizen --standard-version --test
+```
 
-Start project just like `create-react-app`.It will start webpack dev server.It equals to running script ` webpack serve`. You can also run `tsc --watch` to start type checking.
+Run `ice --help` or `ice <command> --help` for details.
 
-### ice build
+## Upgrade notes (v2.0.0)
 
-A script to build you project. You can write your own config files in `ice.config.js` to customize your own process of building.
+- **Node.js >= 18.18** is required.
+- Compilation switched from `babel-loader` (+ `cache-loader`) to `esbuild-loader`.
+  Babel-related dependencies were removed; `jsx: automatic` is enabled.
+- Replaced `file-loader` / `url-loader` / `img-loader` with webpack 5 asset modules.
+- Removed `clean-webpack-plugin` (uses `output.clean`), `friendly-errors-webpack-plugin`
+  and the explicit `terser-webpack-plugin` (webpack's default minimizer is kept).
+- Fixed `resolve.extensions` (missing dot in `jsx`), Sass rule `include`, CSS Modules
+  `modules` option, dynamic `ice.config.js` loading, `commander` version flag conflict,
+  `curry` implementation, and `ice init` now clones over HTTPS instead of SSH.
+- `ice.config.js` is optional; missing file no longer throws.
+- Added Jest tests, GitHub Actions CI, LICENSE and `examples/basic`.
 
-### ice lint <directory> [options]
+## Development
 
-Lint script, it can be used just like `eslint`, and it encapsulates some eslint config.
+```bash
+yarn install
+yarn build          # compile to es/
+yarn typecheck      # tsc --noEmit
+yarn lint           # lint src with ice lint
+yarn test           # jest (ts-jest)
+yarn build:example  # build examples/basic end-to-end
+```
 
-You can run eslint by script, `ice lint src --ext .tsx,.ts`.Besides you can get more details by running `ice lint --help`.
+## License
 
-### ice ci [options]
-
-`ci` script provides toolkit for front end engineering. 
-
-#### SUPPORT LIST:
-
-- --husky
-
-- --commitizen
-
-- --commitlint
-
-- --standard-version
-
-- --test
-
-Here are some options you can pass to the command (also you can get more information by `ice ci -h`):
-
-#### 1. ice ci --husky
-
-- First, it will chekout whether there is 'husky' fileld in your package.json.If so, it will skip whithout installing dependencies or writing 'commit-msg'
-- If you have nerver installed `husky`, it will install `husky@4.3.6` by yarn.
-- Then, it will writing `commit-msg` hook to your package.json, and please make sure you have installed commitment by `ice ci --commitilint` or manually.
-
-*NOTES:* The version of husky is 4.3.6, and it maybe cause errors by upgrade to 5.0. If you want to use husky of higher version, maybe you can turn to official document for help.
-
-#### 2. ice ci --commitizen
-
-- First, it will checkout whether there is 'config' filed in your package.json.If so, it will skip too.
-- If not, it will install `commitizen` and `cz-conventional-changelog` and writing config of `commitizen` to your package.json.
-- Then you can run `git cz` for testing.
-
-#### 3. ice ci --commitlint
-
-- It will install packages directly, `@commitlint/config-conventional` and `@commitlint/cli`.
-- And Then it will create '.commitlinttc.js' file on your word directory.
-
-#### 4. ice ci --standard-version
-
-- First, it will install packages, `standard-version`
-- And add script 'release: yarn standard-version' to the field 'scripts' of your packages.json.
-- If 'release' field has already been used, you can add manually.
-
-#### 5. ice ci --test
-
-- Install dependencies: `@babel/core`, `@babel/preset-env`, `@babel/preset-typescript`, `babel-jest`, `jest-environment-jsdom`, `jest`
-- Create config file for jest, `jest.config.js`
-- Create babel config file, `.babelrc.js`
-- Add script to package.json
-
-#### NOTES：
-
-Scripts of all may cause the fields of package.json sorting again. Because, it may convert json string into object, and then  it will parse object into json string.
+[MIT](./LICENSE)

@@ -1,5 +1,6 @@
 import { RuleSetConditionAbsolute, RuleSetRule } from 'webpack';
-type RuleCondition = string | RegExp | ((value: string) => boolean) | RuleSetConditionAbsolute
+
+type RuleCondition = string | RegExp | ((value: string) => boolean) | RuleSetConditionAbsolute;
 
 export default class Rule {
   _options: RuleSetRule = {};
@@ -17,6 +18,21 @@ export default class Rule {
     return this;
   }
 
+  type(type: RuleSetRule['type']) {
+    this._options.type = type;
+    return this;
+  }
+
+  parser(value: RuleSetRule['parser']) {
+    this._options.parser = value;
+    return this;
+  }
+
+  generator(value: RuleSetRule['generator']) {
+    this._options.generator = value;
+    return this;
+  }
+
   enforce(type: 'pre' | 'post') {
     this._options.enforce = type;
     return this;
@@ -28,7 +44,7 @@ export default class Rule {
     return this;
   }
 
-  exclude(path: string) {
+  exclude(path: RuleCondition) {
     if (!this._options.exclude) this._options.exclude = [];
     (this._options.exclude as Array<RuleCondition>).push(path);
     return this;
@@ -48,6 +64,7 @@ export default class Rule {
 
   layer(layer: string) {
     this._options.layer = layer;
+    return this;
   }
 
   issuerLayer(condition: RuleCondition) {
@@ -58,6 +75,6 @@ export default class Rule {
 
   mimetype(mimetype: string) {
     this._options.mimetype = mimetype;
+    return this;
   }
-
 }

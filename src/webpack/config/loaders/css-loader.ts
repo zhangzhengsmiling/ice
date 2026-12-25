@@ -1,8 +1,7 @@
-
 import path from 'path';
 import { loader } from '../plugins/plugin-mini-css-extract';
-const cwd = process.cwd();
 import Rule from './Rule';
+const cwd = process.cwd();
 
 export const LOADER_CSS_MODULE = Rule.of()
   .test(/\.module\.css$/)
@@ -10,13 +9,14 @@ export const LOADER_CSS_MODULE = Rule.of()
   .use({
     loader: 'css-loader',
     options: {
-      module: true,
+      modules: { namedExport: false },
     },
   })
   .use({ loader });
 
 export const LOADER_CSS = Rule.of()
-  .test(/(?<!\.module)\.css/)
+  .test(/\.css$/)
+  .exclude(/\.module\.css$/)
   .include(path.resolve(cwd, 'src'))
   .use({ loader: 'css-loader' })
   .use({ loader });

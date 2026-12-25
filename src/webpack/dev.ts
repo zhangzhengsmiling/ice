@@ -5,11 +5,10 @@ import getConfig, { EnumEnvironment } from './config/webpack.config';
 const MODE = EnumEnvironment.DEVELOPMENT;
 
 const dev = async () => {
-  const config = await getConfig(MODE);
-  config.mode = MODE;
-  const compiler = webpack(config);
-  const devServer = new WebpackDevServer(config.devServer, compiler);
-  devServer.start();
+  const { devServer, ...rest } = await getConfig(MODE);
+  const compiler = webpack({ ...rest, mode: MODE });
+  const server = new WebpackDevServer(devServer, compiler);
+  await server.start();
 };
 
 export default dev;

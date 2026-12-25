@@ -3,23 +3,21 @@ import fs from 'fs';
 import {
   LOADER_LESS_MODULE, LOADER_LESS, LOADER_SASS,
   LOADER_SASS_MODULE, LOADER_CSS, LOADER_CSS_MODULE,
-  LOADER_JS, LOADER_TS, LOADER_IMG, LOADER_FONT
+  LOADER_JS, LOADER_TS, LOADER_TSX, LOADER_IMG, LOADER_FONT
 } from './loaders';
 import { MiniCssExtractPlugin } from './plugins/plugin-mini-css-extract';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
-import FriendlyErrorsWebpackPlugin from 'friendly-errors-webpack-plugin';
-import { Configuration as DevServerConfiguration } from 'webpack-dev-server';
 import merge from 'webpack-merge';
 import CssMinimizerWebpackPlugin from 'css-minimizer-webpack-plugin';
-import TerserWebpackPlugin from 'terser-webpack-plugin';
 import webpack from 'webpack';
-import webpackDevServer from 'webpack-dev-server';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
-import { CleanWebpackPlugin } from 'clean-webpack-plugin';
+import type WebpackDevServer from 'webpack-dev-server';
 import { SwitchCase } from '../../utils';
-const cwd = process.cwd();
-declare type FnIIFE = (...args: any) => any;
 
+const cwd = process.cwd();
+declare type FnIIFE = (...args: unknown[]) => unknown;
+
+type DevServerConfiguration = WebpackDevServer.Configuration;
 type ConfigFunction =
   (config: webpack.Configuration, options: { env: unknown }) => webpack.Configuration;
 
@@ -64,14 +62,6 @@ const mergeEntryConfig = (entryConfig?: webpack.Entry) => {
   return entryConfig || DEFAULT_ENTRY_CONFIG;
 };
 
-const mergeOutputConfig = (env: EnumEnvironment) => (outputConfig?: object) => {
-  const DEFAULT_OUTPUT_CONFIG = {
-    path: path.resolve(cwd, './build'),
-    filename: bundleFilename.switch(env),
-  };
-  return outputConfig || DEFAULT_OUTPUT_CONFIG;
-};
-
 const addCopyConfig = (configs: ICopyConfig[], copyConfig: ICopyConfig) => {
   if (!fs.existsSync(path.resolve(copyConfig.from))) return;
   if (fs.readdirSync(copyConfig.from).length <= 0) return;
@@ -93,6 +83,15 @@ const decoratorKeyForList = (key: string) => {
   };
 };
 
+const loadCustomConfig = async () => {
+  const customConfigPath = path.resolve(cwd, 'ice.config.js');
+  if (!fs.existsSync(customConfigPath)) return {};
+  delete require.cache[require.resolve(customConfigPath)];
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const module = require(customConfigPath);
+  return module && module.__esModule && module.default !== undefined ? module.default : module;
+};
+
 const getConfig = async (ENV: EnumEnvironment) => {
   const DOC_TITLE = 'title';
   const COPY_CONFIG: ICopyConfig[] = [];
@@ -107,15 +106,7 @@ const getConfig = async (ENV: EnumEnvironment) => {
   });
 
   const CONFIG_FILE_PATH = configFilePath.switch(ENV);
-  const plugins: (
-    CleanWebpackPlugin |
-    HtmlWebpackPlugin |
-    MiniCssExtractPlugin |
-    CopyWebpackPlugin |
-    FriendlyErrorsWebpackPlugin
-  )[] = [
-    new CleanWebpackPlugin(),
-    new FriendlyErrorsWebpackPlugin(),
+  const plugins: webpack.WebpackPluginInstance[] = [
     new HtmlWebpackPlugin({
       title: DOC_TITLE,
       configPath: CONFIG_FILE_PATH,
@@ -134,13 +125,17 @@ const getConfig = async (ENV: EnumEnvironment) => {
     }));
   }
 
-  const config: webpack.Configuration = {
+  const config: webpack.Configuration & { devServer?: DevServerConfiguration } = {
     entry: mergeEntryConfig(),
-    output: mergeOutputConfig(ENV)(),
+    output: {
+      path: path.resolve(cwd, './build'),
+      filename: bundleFilename.switch(ENV),
+      clean: true,
+    },
     plugins,
     resolve: {
       // ！important 动态配置，不必要的后缀配置不要加，出现频率高的后缀往前提
-      extensions: ['.ts', '.tsx', '.js', 'jsx', '.less', '.json', '.scss', '.sass'],
+      extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
       alias: {
         '@': path.resolve(cwd, './src'),
       },
@@ -149,23 +144,24 @@ const getConfig = async (ENV: EnumEnvironment) => {
       rules: [
         LOADER_JS.getOptions(),
         LOADER_TS.getOptions(),
+        LOADER_TSX.getOptions(),
         LOADER_LESS_MODULE.getOptions(),
         LOADER_LESS.getOptions(),
-        LOADER_SASS.getOptions(),
         LOADER_SASS_MODULE.getOptions(),
+        LOADER_SASS.getOptions(),
         LOADER_IMG.getOptions(),
         LOADER_FONT.getOptions(),
-        LOADER_CSS.getOptions(),
         LOADER_CSS_MODULE.getOptions(),
+        LOADER_CSS.getOptions(),
       ],
     },
     optimization: {
-      minimizer: [new TerserWebpackPlugin(), new CssMinimizerWebpackPlugin()],
+      minimizer: ['...', new CssMinimizerWebpackPlugin()],
     },
   };
 
   if (ENV === EnumEnvironment.DEVELOPMENT) {
-    (config as webpack.Configuration).devServer = mergeDevServerConfig({
+    config.devServer = mergeDevServerConfig({
       client: {
         overlay: {
           errors: true,
@@ -177,32 +173,27 @@ const getConfig = async (ENV: EnumEnvironment) => {
     });
   }
 
+  const customConfig = await loadCustomConfig();
   const { addKey, removeKey } = decoratorKeyForList('_key');
 
-  const customConfig = await import(path.resolve(process.cwd(), 'ice.config.js'))
-    .then((module) => module.default);
-
-  const iife = <RetType>(fn: FnIIFE, ...args: any[]): RetType => {
-    return fn(...args);
+  const iife = <RetType>(fn: FnIIFE, ...args: unknown[]): RetType => {
+    return fn(...args) as RetType;
   };
-
-  // merge config
-  let _config = null;
 
   return SwitchCase.of<string, webpack.Configuration>()
     .case('object', merge({}, config, customConfig))
-    .case('function', iife(() => {
+    .case('function', iife<webpack.Configuration>(() => {
       addKey(config.module?.rules as { [key: string]: number }[]);
-      _config = (customConfig as ConfigFunction)(
+      const result = (customConfig as ConfigFunction)(
         config,
         { env: process.env },
       );
       removeKey(config.module?.rules as { [key: string]: number }[]);
-      return _config;
+      return result;
     }))
-    .switch(typeof customConfig);
+    .switch(typeof customConfig) as webpack.Configuration & { devServer?: DevServerConfiguration };
 };
 
 export default getConfig as (
   env: EnumEnvironment,
-) => Promise<webpackDevServer.Configuration & webpack.Configuration & { devServer: DevServerConfiguration }>;
+) => Promise<webpack.Configuration & { devServer: DevServerConfiguration }>;

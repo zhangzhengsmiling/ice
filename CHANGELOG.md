@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/zhangzhengsmiling/ice/compare/v1.1.1...v2.0.0) (2026-12-26)
+
+
+### Features
+
+* switch TS/JS compilation to esbuild-loader
+* use webpack 5 asset modules for images and fonts
+* make ice.config.js optional and add examples/basic
+* add jest unit tests and GitHub Actions CI
+* add LICENSE, .nvmrc and npm `files`/`engines` metadata
+
+
+### Bug Fixes
+
+* fix resolve.extensions and Sass loader include
+* fix CSS Modules configuration and dynamic config loading
+* fix commander version flag conflict and curry implementation
+* clone template over HTTPS in ice init
+
+
+### BREAKING CHANGES
+
+* requires Node.js >= 18.18
+* removed babel-loader, cache-loader, file-loader, url-loader, img-loader, clean-webpack-plugin, friendly-errors-webpack-plugin and terser-webpack-plugin
+
+
 ### [1.1.1](https://github.com/zhangzhengsmiling/ice/compare/v1.1.0...v1.1.1) (2022-05-14)
 
 

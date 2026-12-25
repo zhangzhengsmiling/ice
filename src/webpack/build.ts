@@ -5,12 +5,11 @@ const MODE = EnumEnvironment.PRODUCTION;
 
 const build = async () => {
   const config = await getConfig(MODE);
-  config.mode = MODE;
-  const compilation = webpack(config as webpack.Configuration);
+  const compilation = webpack({ ...config, mode: MODE });
   compilation.run((err?: Error | null, stats?: webpack.Stats) => {
-    if(err) throw err;
+    if (err) throw err;
     if (!stats) return;
-    if(stats.compilation.errors.length > 0)
+    if (stats.compilation.errors.length > 0)
       throw stats.compilation.errors[0];
     const assets = Object.keys(stats.compilation.assets)
       .map((file: string) => {

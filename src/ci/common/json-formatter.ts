@@ -1,6 +1,6 @@
 const jsonFormatter =
   (space: number) => 
-  (object: { [key: string]: any }) => {
+  (object: { [key: string]: unknown }) => {
     return JSON.stringify(object, null, space);
   };
 

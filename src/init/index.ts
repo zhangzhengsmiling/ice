@@ -9,7 +9,7 @@ const init = (name: string) => {
     throw new Error(`${name} already exists, please check again...`);
   }
   console.log(`clone repo to ${name}...`);
-  const buffer = execSync('git clone git@github.com:zhangzhengsmiling/react-template.git ' + name);
+  const buffer = execSync('git clone https://github.com/zhangzhengsmiling/react-template.git ' + name);
   console.log(buffer.toString());
 
   console.log('Removing .git files...');

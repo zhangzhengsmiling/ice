@@ -22,7 +22,7 @@ const getPkgByFilename = compose<string, {version: string}>(
 const pkg = getPkgByFilename(PKG_NAME);
 
 const VERSION = pkg.version;
-program.version(VERSION).option('-v, --version');
+program.version(VERSION, '-v, --version', 'output the version number');
 
 const registrySubCommand = (program: Command, subCommand: Command) => {
   program.addCommand(subCommand);
