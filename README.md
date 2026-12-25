@@ -151,7 +151,10 @@ yarn typecheck      # tsc --noEmit
 yarn lint           # lint src with ice lint
 yarn test           # jest (ts-jest)
 yarn build:example  # build examples/basic end-to-end
+yarn test:e2e       # Playwright E2E against examples/basic (builds first)
 ```
+
+See [`docs/ai-testing.md`](./docs/ai-testing.md) for the Playwright + MCP + AI workflow setup.
 
 ## License
 

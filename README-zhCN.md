@@ -146,7 +146,10 @@ yarn typecheck      # tsc --noEmit
 yarn lint           # 使用 ice lint 检查 src
 yarn test           # jest (ts-jest)
 yarn build:example  # 端到端构建 examples/basic
+yarn test:e2e       # 对 examples/basic 运行 Playwright E2E（会先 build）
 ```
+
+更多 Playwright + MCP + AI 测试配置见 [`docs/ai-testing.md`](./docs/ai-testing.md)。
 
 ## License
 

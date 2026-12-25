@@ -36,6 +36,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:coverage": "jest --coverage",
+    "pretest:e2e": "yarn build",
+    "test:e2e": "playwright test",
     "lint": "node es/ice.js lint src --ext .ts",
     "build:example": "yarn --cwd examples/basic build",
     "release": "standard-version",
@@ -80,6 +82,7 @@
   "devDependencies": {
     "@commitlint/cli": "^16.0.2",
     "@commitlint/config-conventional": "^16.0.0",
+    "@playwright/test": "^1.66.1",
     "@types/eslint": "^8.56.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.19.1",

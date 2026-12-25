@@ -5,4 +5,7 @@ coverage/
 es/
 build/
 examples/*/build/
+playwright-report/
+test-results/
+blob-report/
 .DS_Store
